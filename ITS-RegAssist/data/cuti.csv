@@ -1,0 +1,6 @@
+id,mahasiswa,semester_pengajuan,alasan,semester_awal_diikuti,durasi,cuti_umum_terpakai,tepat_tenggat,dokumen_ok,pihak_mengetahui,periode_studi_ok,periode_khusus_ok
+CT01,M09,3,umum,2,2,2,1,1,1,1,
+CT02,M10,2,hamil,1,2,4,0,1,1,1,1
+CT03,M11,11,umum,3,1,4,1,1,1,1,
+CT04,M12,10,pengobatan_menghalangi_kuliah,,2,,,1,1,1,
+CT05,M04,4,umum,3,3,0,1,1,1,1,

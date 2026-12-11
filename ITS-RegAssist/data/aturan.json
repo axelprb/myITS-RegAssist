@@ -1,0 +1,180 @@
+[
+  {
+    "id": "R51_Awal",
+    "pasal": [
+      "P51_1"
+    ],
+    "jika": "PeriksaBeban(?x), semester_tujuan(?x, ?s), lessThanOrEqual(?s, 2)",
+    "maka": "maks_sks(?x, 20)"
+  },
+  {
+    "id": "R51_18",
+    "pasal": [
+      "P51_2"
+    ],
+    "jika": "PeriksaBeban(?x), semester_tujuan(?x, ?s), greaterThanOrEqual(?s, 3), ips_perseratus(?x, ?i), lessThan(?i, 250)",
+    "maka": "maks_sks(?x, 18)"
+  },
+  {
+    "id": "R51_20",
+    "pasal": [
+      "P51_2"
+    ],
+    "jika": "PeriksaBeban(?x), semester_tujuan(?x, ?s), greaterThanOrEqual(?s, 3), ips_perseratus(?x, ?i), greaterThanOrEqual(?i, 250), lessThan(?i, 300)",
+    "maka": "maks_sks(?x, 20)"
+  },
+  {
+    "id": "R51_22",
+    "pasal": [
+      "P51_2"
+    ],
+    "jika": "PeriksaBeban(?x), semester_tujuan(?x, ?s), greaterThanOrEqual(?s, 3), ips_perseratus(?x, ?i), greaterThanOrEqual(?i, 300), lessThan(?i, 350)",
+    "maka": "maks_sks(?x, 22)"
+  },
+  {
+    "id": "R51_24",
+    "pasal": [
+      "P51_2"
+    ],
+    "jika": "PeriksaBeban(?x), semester_tujuan(?x, ?s), greaterThanOrEqual(?s, 3), ips_perseratus(?x, ?i), greaterThanOrEqual(?i, 350)",
+    "maka": "maks_sks(?x, 24)"
+  },
+  {
+    "id": "R70_MinimalD",
+    "pasal": [
+      "P70_1"
+    ],
+    "jika": "PeriksaPrasyarat(?x), memakai_rekaman(?x, ?r), bernilai(?r, ?n), bobot_persepuluh(?n, ?b), greaterThanOrEqual(?b, 10)",
+    "maka": "Memenuhi(?x)"
+  },
+  {
+    "id": "R70_DibawahD",
+    "pasal": [
+      "P70_1"
+    ],
+    "jika": "PeriksaPrasyarat(?x), memakai_rekaman(?x, ?r), bernilai(?r, ?n), bobot_persepuluh(?n, ?b), lessThan(?b, 10)",
+    "maka": "TidakMemenuhi(?x)"
+  },
+  {
+    "id": "R70_BelumDiambil",
+    "pasal": [
+      "P70_1"
+    ],
+    "jika": "PeriksaPrasyarat(?x), tercatat_belum_diambil(?x, 1)",
+    "maka": "TidakMemenuhi(?x)"
+  },
+  {
+    "id": "R74_Umum",
+    "pasal": [
+      "P74_1_a",
+      "P74_1_b",
+      "P74_2_a",
+      "P74_3",
+      "P74_6"
+    ],
+    "jika": "PengajuanCuti(?x), jalur_umum(?x, 1), semester_awal_diikuti(?x, ?s), greaterThanOrEqual(?s, 2), durasi(?x, ?d), lessThanOrEqual(?d, 2), total_cuti_umum(?x, ?t), lessThanOrEqual(?t, 4), tepat_tenggat(?x, 1), dokumen_ok(?x, 1), pihak_mengetahui(?x, 1), periode_studi_ok(?x, 1)",
+    "maka": "Memenuhi(?x)"
+  },
+  {
+    "id": "R74_Khusus",
+    "pasal": [
+      "P74_1_a",
+      "P74_1_b",
+      "P74_3",
+      "P74_4",
+      "P74_6"
+    ],
+    "jika": "PengajuanCuti(?x), jalur_khusus(?x, 1), durasi(?x, ?d), lessThanOrEqual(?d, 2), dokumen_ok(?x, 1), pihak_mengetahui(?x, 1), periode_studi_ok(?x, 1), periode_khusus_ok(?x, 1)",
+    "maka": "Memenuhi(?x)"
+  },
+  {
+    "id": "R74_SemesterAwal",
+    "pasal": [
+      "P74_1_a"
+    ],
+    "jika": "PengajuanCuti(?x), jalur_umum(?x, 1), semester_awal_diikuti(?x, ?s), lessThan(?s, 2)",
+    "maka": "TidakMemenuhi(?x)"
+  },
+  {
+    "id": "R74_Durasi",
+    "pasal": [
+      "P74_6"
+    ],
+    "jika": "PengajuanCuti(?x), durasi(?x, ?d), greaterThan(?d, 2)",
+    "maka": "TidakMemenuhi(?x)"
+  },
+  {
+    "id": "R74_Kuota",
+    "pasal": [
+      "P74_2_a"
+    ],
+    "jika": "PengajuanCuti(?x), jalur_umum(?x, 1), total_cuti_umum(?x, ?t), greaterThan(?t, 4)",
+    "maka": "TidakMemenuhi(?x)"
+  },
+  {
+    "id": "R74_Tenggat",
+    "pasal": [
+      "P74_3"
+    ],
+    "jika": "PengajuanCuti(?x), jalur_umum(?x, 1), tepat_tenggat(?x, 0)",
+    "maka": "TidakMemenuhi(?x)"
+  },
+  {
+    "id": "R74_Dokumen",
+    "pasal": [
+      "P74_3"
+    ],
+    "jika": "PengajuanCuti(?x), dokumen_ok(?x, 0)",
+    "maka": "TidakMemenuhi(?x)"
+  },
+  {
+    "id": "R74_Pihak",
+    "pasal": [
+      "P74_3"
+    ],
+    "jika": "PengajuanCuti(?x), pihak_mengetahui(?x, 0)",
+    "maka": "TidakMemenuhi(?x)"
+  },
+  {
+    "id": "R74_MasaStudi",
+    "pasal": [
+      "P74_1_b"
+    ],
+    "jika": "PengajuanCuti(?x), periode_studi_ok(?x, 0)",
+    "maka": "TidakMemenuhi(?x)"
+  },
+  {
+    "id": "R69_Lolos",
+    "pasal": [
+      "P69_1_b_1"
+    ],
+    "jika": "EvaluasiSarjana(?x), semester_evaluasi(?x, 10), transkrip_lengkap(?x, 1), sks_minimal_c(?x, ?n), greaterThanOrEqual(?n, 100)",
+    "maka": "Memenuhi(?x)"
+  },
+  {
+    "id": "R69_Gagal",
+    "pasal": [
+      "P69_1_b_1"
+    ],
+    "jika": "EvaluasiSarjana(?x), semester_evaluasi(?x, 10), transkrip_lengkap(?x, 1), sks_minimal_c(?x, ?n), lessThan(?n, 100)",
+    "maka": "TidakMemenuhi(?x)"
+  },
+  {
+    "id": "R75_DasarTerpenuhi",
+    "pasal": [
+      "P75_1_d",
+      "P75_2"
+    ],
+    "jika": "PeriksaDasarBerhenti(?x), merujuk_evaluasi(?x, ?e), EvaluasiSarjana(?e), TidakMemenuhi(?e)",
+    "maka": "Memenuhi(?x)"
+  },
+  {
+    "id": "R75_DasarTidakTerpenuhi",
+    "pasal": [
+      "P75_1_d",
+      "P75_2"
+    ],
+    "jika": "PeriksaDasarBerhenti(?x), merujuk_evaluasi(?x, ?e), EvaluasiSarjana(?e), Memenuhi(?e)",
+    "maka": "TidakMemenuhi(?x)"
+  }
+]

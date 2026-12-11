@@ -1,0 +1,23 @@
+id,kategori,cq,mahasiswa,konteks,asal,status,kunci,nilai,aturan,pasal,data_kurang,dasar_ground_truth
+TC01,normal,CQ1,M01,,,batas_ditemukan,maks_sks,20,R51_Awal,Pasal 51 ayat (1),,Semester tujuan II termasuk semester I–II; batas 20 sks.
+TC02,normal,CQ2,M06,EF234201,,memenuhi,,,R70_MinimalD,Pasal 70 ayat (1),,Prasyarat Dasar Pemrograman bernilai A (≥ D).
+TC03,normal,CQ2,M05,EF234405,,tidak_memenuhi,,,R70_DibawahD,Pasal 70 ayat (1),,Struktur Data bernilai E; satu prasyarat gagal sudah cukup untuk tidak memenuhi.
+TC04,normal,CQ3,M11,CT03,,tidak_memenuhi,,,R74_Kuota,Pasal 74 ayat (2) huruf a,,Cuti umum terpakai 4 + durasi 1 = 5 > 4 semester.
+TC05,normal,CQ3,M04,CT05,,tidak_memenuhi,,,R74_Durasi,Pasal 74 ayat (6),,Durasi 3 semester melebihi 2 semester berturut-turut.
+TC06,normal,CQ4,M07,,,tidak_memenuhi,kekurangan_sks,4,R69_Gagal,Pasal 69 ayat (1) huruf b angka 1,,Rekap lengkap 96 sks minimal C < 100 sks pada akhir semester X.
+TC07,nilai_batas,CQ1,M02,,,batas_ditemukan,maks_sks,20,R51_20,Pasal 51 ayat (2),,"IPS tepat 2,50 masuk rentang 2,50 ≤ IPS < 3,00."
+TC08,nilai_batas,CQ1,M03,,,batas_ditemukan,maks_sks,18,R51_18,Pasal 51 ayat (2),,"IPS 2,49 < 2,50."
+TC09,nilai_batas,CQ1,M05,,,batas_ditemukan,maks_sks,22,R51_22,Pasal 51 ayat (2),,"IPS tepat 3,00 masuk rentang 3,00 ≤ IPS < 3,50."
+TC10,nilai_batas,CQ1,M06,,,batas_ditemukan,maks_sks,24,R51_24,Pasal 51 ayat (2),,"IPS tepat 3,50 masuk rentang IPS ≥ 3,50."
+TC11,nilai_batas,CQ2,M01,EF234201,,memenuhi,,,R70_MinimalD,Pasal 70 ayat (1),,Nilai prasyarat tepat D masih memenuhi (paling rendah D).
+TC12,nilai_batas,CQ3,M09,CT01,,memenuhi,proyeksi_sisa_kuota_umum,0,R74_Umum,Pasal 74 ayat (1) huruf a;Pasal 74 ayat (1) huruf b;Pasal 74 ayat (2) huruf a;Pasal 74 ayat (3);Pasal 74 ayat (6),,Terpakai 2 + durasi 2 = tepat 4 semester; masih diperbolehkan.
+TC13,nilai_batas,CQ4,M08,,,memenuhi,kekurangan_sks,0,R69_Lolos,Pasal 69 ayat (1) huruf b angka 1,,Tepat 100 sks minimal C memenuhi syarat paling sedikit 100 sks.
+TC14,pengecualian,CQ3,M10,CT02,,memenuhi,proyeksi_sisa_kuota_umum,0,R74_Khusus,Pasal 74 ayat (1) huruf a;Pasal 74 ayat (1) huruf b;Pasal 74 ayat (3);Pasal 74 ayat (4);Pasal 74 ayat (6),,Cuti karena hamil boleh sebelum 2 semester dan tidak mengurangi hak cuti (sisa tetap 0).
+TC15,pengecualian,CQ2,M11,EF234201,,tidak_memenuhi,,,R70_BelumDiambil,Pasal 70 ayat (1),,Riwayat mencatat Dasar Pemrograman belum diambil (closed-world lokal).
+TC16,data_tidak_lengkap,CQ1,M04,,,data_belum_tersedia,,,,,IPS semester 3,IPS semester sebelumnya tidak tersedia.
+TC17,data_tidak_lengkap,CQ2,M04,EF234405,,data_belum_tersedia,,,R70_MinimalD,Pasal 70 ayat (1),EF234305,Struktur Data D memenuhi; nilai Matematika Diskrit belum tercatat.
+TC18,data_tidak_lengkap,CQ3,M12,CT04,,data_belum_tersedia,,,,,periode_khusus_ok,Jalur khusus tetapi periode pengecualian belum diketahui.
+TC19,data_tidak_lengkap,CQ4,M11,,,data_belum_tersedia,,,,,Rekap akhir semester X,Rekap belum lengkap; kekurangan sks tidak boleh disimpulkan.
+TC20,data_tidak_lengkap,CQ6,M04,EF234405,CQ2,ada_data_kurang,,,,,EF234305,CQ6 menyebut data yang kurang dari CQ2.
+TC21,berantai,CQ5,M07,,,memenuhi,,,R69_Gagal;R75_DasarTerpenuhi,Pasal 69 ayat (1) huruf b angka 1;Pasal 75 ayat (1) huruf d;Pasal 75 ayat (2),,Gagal evaluasi Pasal 69 menjadi dasar Pasal 75 ayat (1) huruf d.
+TC22,berantai,CQ5,M08,,,tidak_memenuhi,,,R69_Lolos;R75_DasarTidakTerpenuhi,Pasal 69 ayat (1) huruf b angka 1;Pasal 75 ayat (1) huruf d;Pasal 75 ayat (2),,Lolos evaluasi sehingga dasar Pasal 75 ayat (1) huruf d tidak terpenuhi.

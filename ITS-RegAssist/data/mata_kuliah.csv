@@ -1,0 +1,26 @@
+kode,nama,sks,semester_kurikulum,halaman_prasyarat,prasyarat
+SM234101,Calculus 1,3,1,,
+EF234101,Dasar Pemrograman,4,1,,
+EF234102,Digital System,3,1,,
+EF234103,Aljabar Linier,3,1,19,
+EF234104,Sistem Basis Data,4,1,,
+EF234201,Struktur Data,4,2,26,EF234101
+EF234202,Operating System,4,2,,
+EF234203,Computer Organization,3,2,,
+EF234204,Numerical Computation,3,2,,
+SM234201,Calculus 2,3,2,,
+EW234201,Introduction to Intelligent Electrical and Informatics Technology,2,2,,
+EF234301,Pemrograman Web,3,3,44,EF234104
+EF234302,Pemrograman Berorientasi Objek,3,3,47,EF234201
+EF234303,Computer Network,4,3,,
+EF234304,Graph Theory,3,3,,
+EF234305,Matematika Diskrit,3,3,,
+EK234201,Artificial Intelligence Concepts,3,3,,
+EF234307,Software Development Principles,2,3,,
+EF234401,Network Programming,3,4,65,
+EF234402,Probability and Statistics,3,4,,
+EF234403,Automata,2,4,,
+EF234404,Database Management,3,4,,
+EF234405,Perancangan dan Analisis Algoritma,3,4,77,EF234201;EF234305
+EF234406,Machine Learning,3,4,,
+ER234301,Software Design,3,4,,
