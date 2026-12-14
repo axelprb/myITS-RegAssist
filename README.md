@@ -1,4 +1,4 @@
-# CONTEXT: ITS-RegAssist
+# ITS-RegAssist
 
 ## Ringkasan proyek
 Final Project mata kuliah Rekayasa Sistem Berbasis Pengetahuan (EF234505, ITS), Opsi A "Build a KBS".
@@ -7,9 +7,12 @@ berdasarkan Peraturan Rektor ITS Nomor 33 Tahun 2025. Teknologi inti: ontologi O
 reasoner Pellet via Owlready2, hasil dibaca dengan SPARQL. Setiap jawaban harus menyertakan status,
 fakta, ID aturan yang terpicu, dan pasal sumber. Sistem bersifat advisory (bukan keputusan resmi).
 
-Anggota: Ahmad Loka Arziki (5025241044), Mochamad Ramadhan Aditya Rachman (5025241129),
-Lucky Himawan Prasetya (5025241147), Christian Mikaxelo (5025241178).
-Dosen: Shintami Chusnul Hidayati, S.Kom., M.Sc., Ph.D.
+Anggota: 
+Ahmad Loka Arziki (5025241044)
+Mochamad Ramadhan Aditya Rachman (5025241129)
+Lucky Himawan Prasetya (5025241147)
+Christian Mikaxelo (5025241178).
+
 
 ## Aturan kerja
 - Rencanakan dulu dan tanyakan sebelum mengubah kode. Kerjakan hanya yang diminta.
