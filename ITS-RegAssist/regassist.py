@@ -60,7 +60,7 @@ DEMO = [
     ("CQ3", "M10", "CT02"),
     ("CQ4", "M07", None),
     ("CQ5", "M07", None),
-    ("CQ6", "M04", "EF234405"),
+    ("CQ6", "M13", "EF234405"),
 ]
 
 
@@ -89,7 +89,7 @@ def ips_perseratus(value):
     except InvalidOperation as exc:
         raise ValueError(f"IPS tidak valid: {value}") from exc
     if not number.is_finite() or not 0 <= number <= 4:
-        raise ValueError(f"IPS di luar rentang 0–4: {value}")
+        raise ValueError(f"IPS di luar rentang 0-4: {value}")
     scaled = number * 100
     if scaled != scaled.to_integral_value():
         raise ValueError(f"IPS memerlukan maksimal dua angka desimal: {value}")
@@ -233,6 +233,12 @@ def tambah_pemeriksaan_mk(onto, student, course, records, sumber):
         check.item_prasyarat.append(item)
 
 
+def tutup_riwayat(records, code, catalog):
+    """Riwayat dinyatakan lengkap: mata kuliah tanpa catatan berarti belum diambil (closed-world lokal)."""
+    for course in catalog:
+        records.setdefault((code, course), ("belum_diambil", None))
+
+
 def load_records(onto, profiles, catalog):
     sumber = "Sintetis: data/riwayat.csv"
     records = {}
@@ -241,6 +247,9 @@ def load_records(onto, profiles, catalog):
         student, target_semester = profiles[code]
         put_unique(records, (code, course),
                    tambah_rekaman(onto, student, target_semester, catalog[course], row, sumber))
+    for row in rows("mahasiswa.csv"):
+        if integer(row["riwayat_lengkap"], f"{row['id']}.riwayat_lengkap", 0, 1, optional=True) == 1:
+            tutup_riwayat(records, row["id"], catalog)
     for student, _ in profiles.values():
         for course in catalog.values():
             if course.prasyarat_terverifikasi == 1:
@@ -327,7 +336,8 @@ def load_rules(onto, laws):
             )
 
 
-def build():
+def kerangka():
+    """Skema, pasal, katalog, dan aturan SWRL tanpa data mahasiswa."""
     world = World()
     onto = world.get_ontology(IRI)
     model(onto)
@@ -336,11 +346,16 @@ def build():
         onto.NilaiHuruf(f"Nilai_{letter}", label=[letter], bobot_persepuluh=weight,
                         rujukan_normatif=[PASAL["P68_3"]], sumber=[PERATURAN])
     catalog = load_catalog(onto)
+    load_rules(onto, laws)
+    return onto, catalog
+
+
+def build():
+    onto, catalog = kerangka()
     profiles = load_students(onto)
     load_records(onto, profiles, catalog)
     load_cuti(onto, profiles)
     load_evaluations(onto, profiles)
-    load_rules(onto, laws)
     onto.save(file=str(OWL), format="rdfxml")
     return onto
 
@@ -446,6 +461,35 @@ def course_answer(onto, student, course_code):
     return result_data
 
 
+def saran_mata_kuliah(onto, student):
+    """Kelayakan setiap mata kuliah yang belum lulus, dibaca dari hasil inferensi Pasal 70 dan 51.
+
+    Python hanya menyaring dan mengurutkan; status tiap mata kuliah berasal dari aturan R70_*.
+    """
+    owner = individu(onto, student, "Mahasiswa")
+    if owner is None:
+        raise ValueError(f"ID mahasiswa sintetis tidak dikenal: {student}")
+    beban = load_answer(onto, student)
+    semester = beban["semester_tujuan"]
+    nilai = {course.name: grade for course, grade in sparql(onto, """
+        SELECT ?mk ?l WHERE { ?r :pemilik_rekaman ??1 ; :mata_kuliah_rekaman ?mk ; :bernilai ?n . ?n rdfs:label ?l . }
+    """, owner)}
+    daftar = []
+    for course in onto.MataKuliah.instances():
+        grade = nilai.get(course.name)
+        if grade not in (None, "E"):
+            continue  # sudah lulus, tidak perlu disarankan
+        daftar.append({
+            **course_answer(onto, student, course.name), "sks": course.sks,
+            "semester_kurikulum": course.semester_kurikulum, "mengulang": grade == "E",
+            # semester ganjil/genap yang sama dan tidak melampaui semester tujuan
+            "sesuai_semester": course.semester_kurikulum <= semester
+            and course.semester_kurikulum % 2 == semester % 2,
+        })
+    daftar.sort(key=lambda x: (x["semester_kurikulum"], x["mata_kuliah"]))
+    return {"mahasiswa": student, "beban": beban, "mata_kuliah": daftar}
+
+
 def leave_answer(onto, student, leave_id):
     item = individu(onto, leave_id, "PengajuanCuti")
     owner = sparql(onto, "SELECT ?m WHERE { ??1 :untuk_mahasiswa ?m . }", item) if item else []
@@ -538,7 +582,7 @@ def answer(onto, cq, student, context=None, asal=None):
     if cq == "CQ6":
         original = asal or "CQ2"
         if original not in ("CQ1", "CQ2", "CQ3", "CQ4", "CQ5"):
-            raise ValueError("CQ6 membutuhkan kueri asal CQ1–CQ5")
+            raise ValueError("CQ6 membutuhkan kueri asal CQ1-CQ5")
         outcome = answer(onto, original, student, context)
         result = {"cq_asal": original, "status_asal": outcome["status"],
                   "data_kurang": outcome.get("data_kurang", [])}
@@ -561,13 +605,14 @@ def answer(onto, cq, student, context=None, asal=None):
 
 
 def periksa_kustom(cq, data, asal=None):
-    """Periksa data milik pengguna di World sementara. Tidak ada yang disimpan ke CSV/OWL.
+    """Periksa profil milik pengguna di World sementara. Tidak ada yang disimpan ke CSV/OWL.
 
-    data: dict berisi semester_tujuan (wajib) lalu isian sesuai CQ (lihat README).
+    cq: CQ1-CQ6, atau SARAN untuk saran mata kuliah.
+    data: satu profil (lihat README), semester_tujuan wajib. Hanya bagian yang dibutuhkan cq yang dibaca.
     Isian kosong tidak dibuat sebagai fakta sehingga hasilnya data_belum_tersedia (Open World).
     """
     target = (asal or "CQ2") if cq == "CQ6" else cq
-    if target not in ("CQ1", "CQ2", "CQ3", "CQ4", "CQ5"):
+    if target not in ("CQ1", "CQ2", "CQ3", "CQ4", "CQ5", "SARAN"):
         raise ValueError(f"CQ tidak dikenal: {cq if cq != 'CQ6' else asal}")
     data = {key: value if isinstance(value, dict) else "" if value is None else str(value).strip()
             for key, value in (data or {}).items()}
@@ -575,28 +620,34 @@ def periksa_kustom(cq, data, asal=None):
         raise ValueError("Semester tujuan wajib diisi")
     code = f"U_{uuid4().hex[:8]}"
     sumber = "Masukan pengguna (sementara, tidak disimpan)"
-    onto = read_kb()
+    onto, catalog = kerangka()
     try:
         student, semester = tambah_mahasiswa(onto, code, data, sumber)
         context = None
-        if target == "CQ2":
-            context = data.get("mata_kuliah", "")
-            course = individu(onto, context, "MataKuliah")
-            if course is None:
-                raise ValueError(f"Kode mata kuliah tidak dikenal: {context}")
-            grades = data.get("prasyarat") or {}
-            unknown = set(grades) - {x.name for x in course.memiliki_prasyarat}
-            if unknown:
-                raise ValueError(f"Bukan prasyarat {context}: {', '.join(sorted(unknown))}")
+        if target in ("CQ2", "SARAN"):
+            tujuan = catalog.values()
+            if target == "CQ2":
+                context = data.get("mata_kuliah", "")
+                if context not in catalog:
+                    raise ValueError(f"Kode mata kuliah tidak dikenal: {context}")
+                tujuan = [catalog[context]]
+            riwayat = data.get("riwayat") or {}
+            if not isinstance(riwayat, dict):
+                raise ValueError("Riwayat harus berupa pasangan kode mata kuliah dan nilai")
             records = {}
-            for requisite, value in grades.items():
+            for course, value in riwayat.items():
+                if course not in catalog:
+                    raise ValueError(f"Kode mata kuliah tidak dikenal: {course}")
                 if value:  # kosong = belum tersedia, tidak dibuat
                     row = ({"status": "belum_diambil"} if value == "belum_diambil"
                            else {"status": "nilai_final", "nilai": str(value)})
-                    records[(code, requisite)] = tambah_rekaman(
-                        onto, student, semester, onto[requisite], row, sumber, semester_wajib=False)
-            if course.prasyarat_terverifikasi == 1:
-                tambah_pemeriksaan_mk(onto, student, course, records, sumber)
+                    records[(code, course)] = tambah_rekaman(
+                        onto, student, semester, catalog[course], row, sumber, semester_wajib=False)
+            if integer(data.get("riwayat_lengkap", ""), "riwayat_lengkap", 0, 1, optional=True) == 1:
+                tutup_riwayat(records, code, catalog)
+            for course in tujuan:
+                if course.prasyarat_terverifikasi == 1:
+                    tambah_pemeriksaan_mk(onto, student, course, records, sumber)
         elif target == "CQ3":
             context = f"Cuti_{code}"
             tambah_cuti(onto, context, student, semester,
@@ -606,7 +657,7 @@ def periksa_kustom(cq, data, asal=None):
             tambah_evaluasi(onto, student, semester,
                             {**data, "transkrip_lengkap": data.get("transkrip_lengkap") or "0"}, sumber)
         reason(onto)
-        result = answer(onto, cq, code, context, asal)
+        result = saran_mata_kuliah(onto, code) if cq == "SARAN" else answer(onto, cq, code, context, asal)
     except ValueError as exc:
         raise ValueError(str(exc).replace(f"{code}/", "").replace(f"{code}.", "")
                          .replace(code, "data Anda")) from exc

@@ -2,9 +2,11 @@
 ## ITS-RegAssist
 ### Sistem Berbasis Pengetahuan untuk Penalaran Peraturan Akademik Program Sarjana ITS
 
-**Versi:** 1.1  
-**Tanggal:** 11 Desember 2026  
+**Versi:** 1.2  
+**Tanggal:** 20 Desember 2026  
 **Status:** Disesuaikan dengan cakupan proposal (6 CQ) dan implementasi akhir
+
+**Perubahan dari versi 1.1:** daftar CQ di antarmuka diganti dashboard per fitur dengan inference di balik tombolnya; formulir per CQ diganti satu formulir profil; data dummy M01–M12 dilengkapi; prasyarat terverifikasi bertambah menjadi 82 mata kuliah.
 
 **Perubahan dari versi 1.0:** cakupan dikembalikan ke 6 competency question sesuai proposal; pasal di luar Pasal 51, 68, 69, 70, 74, dan 75 dikeluarkan; antarmuka berubah dari Streamlit menjadi backend API dan frontend web terpisah; jumlah test case menjadi 22; perhitungan agregat dari transkrip dipindahkan ke pengembangan lanjutan; materi Sosialisasi dan Peraturan Rektor 18/2023 tidak dipakai sebagai sumber.
 
@@ -12,7 +14,7 @@
 
 ## 1. Ringkasan Produk
 
-ITS-RegAssist adalah aplikasi web demonstrasi yang membantu memeriksa ketentuan akademik Program Sarjana ITS berdasarkan Peraturan Rektor ITS Nomor 33 Tahun 2025. Pengguna memilih profil akademik sintetis dan pertanyaan, lalu menerima hasil penalaran beserta fakta yang digunakan, aturan yang terpicu, dan pasal sumber.
+ITS-RegAssist adalah aplikasi web demonstrasi yang membantu memeriksa ketentuan akademik Program Sarjana ITS berdasarkan Peraturan Rektor ITS Nomor 33 Tahun 2025. Pengguna memilih profil akademik sintetis atau mengisi datanya sendiri, membuka fitur akademik, lalu menerima hasil penalaran beserta fakta yang digunakan, aturan yang terpicu, dan pasal sumber.
 
 Sistem menggunakan ontologi OWL 2, aturan SWRL, reasoner Pellet melalui `owlready2`, query SPARQL untuk membaca fakta dan hasil inferensi, serta lapisan Python untuk validasi data, penggabungan hasil, dan penyusunan penjelasan. Aplikasi bersifat advisory; keputusan resmi tetap menjadi kewenangan dosen wali, departemen, dan pimpinan ITS.
 
@@ -54,7 +56,8 @@ Tidak ada autentikasi atau data akademik riil. Data yang digunakan adalah data s
 
 ### Termasuk dalam MVP
 
-- Antarmuka web untuk memilih profil sintetis dan CQ.
+- Antarmuka web dengan dashboard Mata Kuliah, Semester, Pengajuan Cuti, dan Evaluasi Akademik.
+- Saran mata kuliah berdasarkan prasyarat dan batas sks.
 - Pemeriksaan batas sks semester berikutnya (Pasal 51).
 - Pemeriksaan prasyarat mata kuliah berdasarkan nilai prasyarat (Pasal 70).
 - Pemeriksaan pengajuan cuti, termasuk pengecualian cuti alasan khusus (Pasal 74).
@@ -78,7 +81,7 @@ Tidak ada autentikasi atau data akademik riil. Data yang digunakan adalah data s
 | Sumber | Penggunaan |
 |---|---|
 | Peraturan Rektor ITS Nomor 33 Tahun 2025 | Sumber primer aturan akademik. |
-| Module Handbook Bachelor of Informatics Program ITS | Data mata kuliah, sks, dan prasyarat (prasyarat terverifikasi untuk enam mata kuliah). |
+| Module Handbook Bachelor of Informatics Program ITS | Data mata kuliah, sks, dan prasyarat (prasyarat terverifikasi untuk 82 dari 109 mata kuliah). |
 
 Pasal yang dimodelkan: Pasal 51 ayat (1)–(2), Pasal 68 ayat (3), Pasal 69 ayat (1) huruf b angka 1, Pasal 70 ayat (1), Pasal 74 ayat (1)–(6) dan (9), serta Pasal 75 ayat (1) huruf d dan ayat (2). Setiap aturan memiliki ID dan anotasi rujukan pasal/ayat.
 
@@ -97,7 +100,7 @@ Pasal yang dimodelkan: Pasal 51 ayat (1)–(2), Pasal 68 ayat (3), Pasal 69 ayat
 
 1. Pengguna membuka halaman ITS-RegAssist.
 2. Pengguna memilih profil mahasiswa sintetis; profil (semester, IPS, riwayat, cuti, rekap) ditampilkan dengan penanda data yang belum tersedia.
-3. Pengguna memilih CQ dan konteksnya (mata kuliah, pengajuan cuti, atau CQ asal).
+3. Pengguna membuka dashboard fitur dan menekan tombol pemeriksaannya, tanpa memilih CQ.
 4. Backend membaca fakta dan hasil inferensi Pellet dengan SPARQL.
 5. Jika data wajib belum tersedia, aplikasi menampilkan **Data Belum Tersedia** dan nama data yang kurang.
 6. Aplikasi menampilkan hasil dan explanation: fakta, aturan, pasal sumber, serta catatan advisory.
@@ -108,7 +111,7 @@ Pasal yang dimodelkan: Pasal 51 ayat (1)–(2), Pasal 68 ayat (3), Pasal 69 ayat
 |---|---|---|---|
 | F-01 | Halaman utama menjelaskan fungsi dan status advisory. | Must | Selesai |
 | F-02 | Pemilihan profil mahasiswa sintetis. | Must | Selesai |
-| F-03 | Navigasi untuk menjalankan 6 CQ. | Must | Selesai |
+| F-03 | Dashboard per fitur yang menjalankan 6 CQ di balik tombolnya. | Must | Selesai |
 | F-04 | Pemeriksaan kelengkapan data wajib. | Must | Selesai |
 | F-05 | Membedakan Memenuhi, Tidak Memenuhi, dan Data Belum Tersedia. | Must | Selesai |
 | F-06 | Reasoning OWL 2/SWRL dengan Pellet melalui `owlready2`. | Must | Selesai |
@@ -122,14 +125,15 @@ Pasal yang dimodelkan: Pasal 51 ayat (1)–(2), Pasal 68 ayat (3), Pasal 69 ayat
 | F-14 | Menjalankan test case terhadap ground truth (`pytest` dan `regassist.py evaluasi`). | Must | Selesai |
 | F-15 | Pesan yang dapat dipahami bila input tidak valid atau backend tidak tersedia. | Should | Selesai |
 | F-16 | Perhitungan IPS, IPK, dan total sks dari transkrip penuh. | Could | Pengembangan lanjutan |
-| F-17 | Pemeriksaan data pengguna sendiri lewat formulir per CQ, dinalar Pellet di ontologi sementara. | Should | Selesai |
+| F-17 | Pemeriksaan data pengguna sendiri lewat satu formulir profil, dinalar Pellet di ontologi sementara. | Should | Selesai |
+| F-18 | Saran mata kuliah dengan alasan per prasyarat dan total sks terhadap batas. | Should | Selesai |
 
 ## 10. Kebutuhan Nonfungsional
 
 - **Keterlacakan:** setiap kesimpulan dari aturan tertaut ke ID aturan dan pasal/ayat sumber.
 - **Kebenaran:** nilai ambang dan pengecualian konsisten dengan naskah resmi yang telah diperiksa.
 - **Keterpahaman:** antarmuka berbahasa Indonesia sederhana.
-- **Privasi:** profil bawaan hanya data sintetis. Data yang diisi pengguna sendiri diproses sementara dan tidak disimpan.
+- **Privasi:** profil bawaan hanya data sintetis. Data yang diisi pengguna sendiri hanya disimpan di tab peramban, diproses sementara di server, dan tidak disimpan di sana.
 - **Keandalan:** input yang sama menghasilkan jawaban yang sama.
 - **Konsistensi:** kelas keputusan saling lepas; konflik aturan dilaporkan, bukan disembunyikan.
 - **Kemudahan demo:** dijalankan lokal mengikuti README.
@@ -137,7 +141,13 @@ Pasal yang dimodelkan: Pasal 51 ayat (1)–(2), Pasal 68 ayat (3), Pasal 69 ayat
 
 ## 11. Rancangan Antarmuka
 
-- **Pemeriksaan:** pilih mahasiswa (dengan ringkasan profil) atau isi data sendiri lewat formulir per CQ, pilih CQ dan konteks, lalu tampilkan hasil: status, nilai utama, penjelasan, fakta prasyarat atau rantai penalaran, data yang kurang, aturan, dasar hukum, catatan advisory, dan data mentah JSON.
+- **Beranda:** ringkasan profil aktif dan pintasan fitur. Pemilih mahasiswa aktif tampil di semua halaman.
+- **Data Mahasiswa:** profil sintetis, atau satu formulir data sendiri (akademik, riwayat nilai, cuti, evaluasi).
+- **Mata Kuliah:** tombol Saran Mata Kuliah, saringan, alasan per prasyarat, dan total sks pilihan terhadap batas.
+- **Semester:** pemeriksaan batas sks semester berikutnya.
+- **Pengajuan Cuti:** pemeriksaan kelayakan dan sisa jatah cuti.
+- **Evaluasi Akademik:** kelulusan evaluasi dan konsekuensi akademik dalam satu pemeriksaan.
+- Setiap hasil menampilkan status, penjelasan, data yang kurang, aturan, dan dasar hukum.
 - **Tentang & Validasi:** deskripsi, sumber, pasal, isi basis pengetahuan, batasan, metrik dan tabel hasil test case.
 
 Tampilan dapat disesuaikan dengan UI kampus melalui variabel CSS tanpa mengubah logika.
@@ -205,7 +215,7 @@ Metrik: akurasi keputusan, ketepatan explanation, cakupan CQ (setiap CQ minimal 
 ## 17. Kriteria Penerimaan MVP
 
 1. Aplikasi dapat dijalankan lokal mengikuti README.
-2. Pengguna dapat memilih profil sintetis dan menjalankan setiap CQ.
+2. Pengguna dapat memilih profil sintetis dan menjalankan setiap pemeriksaan dari dashboard terkait.
 3. Jawaban mencakup tiga status dengan perilaku data tidak lengkap yang benar.
 4. Jawaban yang dapat diputuskan menampilkan fakta, aturan, dan pasal/ayat sumber.
 5. Minimal 15 test case dievaluasi terhadap ground truth, termasuk nilai batas dan penalaran berantai.

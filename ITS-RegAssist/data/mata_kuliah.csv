@@ -1,26 +1,110 @@
 kode,nama,sks,semester_kurikulum,halaman_prasyarat,prasyarat
-SM234101,Calculus 1,3,1,,
-EF234101,Dasar Pemrograman,4,1,,
-EF234102,Digital System,3,1,,
 EF234103,Aljabar Linier,3,1,19,
-EF234104,Sistem Basis Data,4,1,,
+EF234101,Dasar Pemrograman,4,1,14,
+SM234101,Kalkulus 1,3,1,9,
+EF234104,Sistem Basis Data,4,1,22,
+EF234102,Sistem Digital,3,1,17,
+SM234201,Kalkulus 2,3,2,39,SM234101
+EF234204,Komputasi Numerik,3,2,35,EF234102
+EF234203,Organisasi Komputer,3,2,32,EF234102
+EW234201,Pengantar Teknologi Elektro dan Informatika Cerdas,2,2,42,
+EF234202,Sistem Operasi,4,2,29,EF234203
 EF234201,Struktur Data,4,2,26,EF234101
-EF234202,Operating System,4,2,,
-EF234203,Computer Organization,3,2,,
-EF234204,Numerical Computation,3,2,,
-SM234201,Calculus 2,3,2,,
-EW234201,Introduction to Intelligent Electrical and Informatics Technology,2,2,,
-EF234301,Pemrograman Web,3,3,44,EF234104
+EF234303,Jaringan Komputer,4,3,50,EF234202
+EK234201,Konsep Kecerdasan Artifisial,3,3,59,EF234201
+EF234307,Konsep Pengembangan Perangkat Lunak,2,3,62,
+EF234305,Matematika Diskrit,3,3,56,SM234201
 EF234302,Pemrograman Berorientasi Objek,3,3,47,EF234201
-EF234303,Computer Network,4,3,,
-EF234304,Graph Theory,3,3,,
-EF234305,Matematika Diskrit,3,3,,
-EK234201,Artificial Intelligence Concepts,3,3,,
-EF234307,Software Development Principles,2,3,,
-EF234401,Network Programming,3,4,65,
-EF234402,Probability and Statistics,3,4,,
-EF234403,Automata,2,4,,
-EF234404,Database Management,3,4,,
+EF234301,Pemrograman Web,3,3,44,EF234104
+EF234304,Teori Graf,3,3,53,SM234201
+EF234404,Manajemen Basis Data,3,4,74,EF234104
+EF234403,Otomata,2,4,71,
+EF234406,Pembelajaran Mesin,3,4,80,EK234201
+EF234401,Pemrograman Jaringan,3,4,65,
 EF234405,Perancangan dan Analisis Algoritma,3,4,77,EF234201;EF234305
-EF234406,Machine Learning,3,4,,
-ER234301,Software Design,3,4,,
+ER234301,Perancangan Perangkat Lunak,3,4,84,EF234302
+EF234402,Probabilitas dan Statistik,3,4,68,SM234201
+EF234518,Data Mining,3,5,110,EF234406
+EF234504,Grafika Komputer,3,5,91,
+EF234507,Jaringan Nirkabel,3,5,116,EF234303
+EF234502,Keamanan Informasi,3,5,,
+EF234512,Manajemen Proyek Perangkat Lunak,3,5,,
+EF234503,Pemodelan dan Simulasi,3,5,,
+EF234501,Pemrograman Berbasis Kerangka Kerja,3,5,88,
+EF234509,Pemrograman Kompetitif,3,5,,
+EF234520,Pengantar Pengembangan Game (Pengayaan),3,5,,
+EF234519,Pengantar Sistem Cerdas (Pengayaan),3,5,,
+EF234521,Pengantar Teknologi Basis Data (Pengayaan),3,5,,
+EF234517,Pengolahan Citra dan Visi Komputer,3,5,105,EF234406
+EF234515,Rekayasa Kebutuhan,3,5,101,
+EF234505,Rekayasa Sistem Berbasis Pengetahuan,3,5,,
+EF234510,Riset Operasi,3,5,95,
+EF234513,Sistem Enterprise,3,5,119,
+EF234508,Sistem Terdistribusi,3,5,,
+EF234514,Tata Kelola Teknologi Informasi,3,5,122,
+EF234511,Teknik Pengembangan Game,3,5,98,
+EF234506,Teknologi antar Jaringan,3,5,113,EF234303
+UG234901,Agama Islam,2,6,136,
+UG234902,Agama Kristen,2,6,140,
+UG234903,Agama Katolik,2,6,144,
+UG234904,Agama Hindu,2,6,147,
+UG234905,Agama Buddha,2,6,151,
+UG234906,Agama Khonghucu,2,6,154,
+EF234612,Animasi Komputer dan Pemodelan 3D,3,6,203,
+EF234615,Audit Sistem,3,6,212,EF234404
+UG234914,Bahasa Inggris,2,6,127,
+EF234616,Basis Data Terdistribusi,3,6,215,
+EF234605,Capstone Project,3,6,,
+EF234619,Deep Learning,3,6,224,EF234406
+EF234614,Desain Pengalaman Pengguna,3,6,208,
+EF234613,Game Edukasi dan Simulasi,3,6,205,
+EF234618,Game Engine,3,6,221,
+EF234602,Interaksi Manusia dan Komputer,3,6,,
+EF234607,Keamanan Aplikasi,3,6,184,EF234203;EF234202
+EF234606,Keamanan Jaringan,3,6,180,EF234303
+EF234603,Kerja Praktik,4,6,171,
+UG234913,Kewarganegaraan,2,6,158,
+UG234915,Kewirausahaan Berbasis Teknologi,2,6,132,
+EF234604,Komputasi Bergerak,3,6,173,EF234303
+EF234625,Komputasi Pervasif dan Jaringan Sensor,3,6,177,EF234303
+ER234402,Konstruksi Perangkat Lunak,3,6,227,EF234406
+ER234503,Kualitas Perangkat Lunak,3,6,231,EF234406
+UG234917,Kuliah Kerja Nyata Tematik (Pengayaan),3,6,,
+EF234608,Pemrograman Berbasis Antarmuka,3,6,188,EF234301
+EF234601,Pemrograman Perangkat Bergerak,3,6,162,
+EF234621,Pengantar Logika dan Pemrograman (Pengayaan),3,6,,
+EF234620,Pengantar Proses Mining (Pengayaan),3,6,,
+EF234610,Simulasi Berbasis Agen,3,6,195,EF234503
+EF234609,Simulasi Sistem Dinamis,3,6,191,EF234503
+EF234617,Sistem Informasi Geografis,3,6,218,
+EF234611,Teknik Peramalan,3,6,199,
+EK234501,Text Mining,3,6,,
+EF234708,Analisis Data Multivariat,3,7,265,EF234402
+UG234916,Aplikasi Teknologi & Transformasi Digital,3,7,246,
+ER234403,Arsitektur Perangkat Lunak,3,7,285,ER234301
+UG234912,Bahasa Indonesia,2,7,236,
+EF234712,Big Data,3,7,279,
+EF234701,Etika Profesi,2,7,251,
+ER234505,Evolusi Perangkat Lunak,3,7,288,ER234301
+EF234705,Forensik Digital,3,7,259,EF234401
+EF234710,Game Cerdas,3,7,271,
+EF234704,Komputasi Awan,3,7,,
+EF234713,Komputasi Kuantum,3,7,282,
+EF234722,Magang,6,7,,
+UG234911,Pancasila,2,7,240,
+EF234707,Pemrograman Data Sains Terapan,3,7,,
+EF234706,Pemrograman Pengolahan Sinyal,3,7,262,EF234405
+EF234702,Proposal Tugas Akhir,2,7,253,
+EF234711,Realitas X,3,7,274,EF234504
+EF234726,Robotika,3,7,,
+EF234709,Simulasi Berorientasi Obyek,3,7,268,EF234503
+EF234703,Teknologi IoT,3,7,256,
+EF234714,Topik Khusus Algoritma dan Pemrograman,3,7,,
+EF234715,Topik Khusus Arsitektur dan Jaringan Komputer,3,7,,
+EF234716,"Topik Khusus Grafika, Interaksi dan Game",3,7,,
+EF234717,Topik Khusus Komputasi Berbasis Jaringan,3,7,,
+EF234718,Topik Khusus Komputasi Cerdas dan Visi,3,7,,
+EF234719,Topik Khusus Manajemen Cerdas Informasi,3,7,,
+EF234720,Topik Khusus Pemodelan dan Komputasi Terapan,3,7,,
+EF234721,Topik Khusus Rekayasa Perangkat Lunak,3,7,,
+EF234801,Tugas Akhir,5,8,293,

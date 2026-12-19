@@ -14,10 +14,10 @@ TC12,nilai_batas,CQ3,M09,CT01,,memenuhi,proyeksi_sisa_kuota_umum,0,R74_Umum,Pasa
 TC13,nilai_batas,CQ4,M08,,,memenuhi,kekurangan_sks,0,R69_Lolos,Pasal 69 ayat (1) huruf b angka 1,,Tepat 100 sks minimal C memenuhi syarat paling sedikit 100 sks.
 TC14,pengecualian,CQ3,M10,CT02,,memenuhi,proyeksi_sisa_kuota_umum,0,R74_Khusus,Pasal 74 ayat (1) huruf a;Pasal 74 ayat (1) huruf b;Pasal 74 ayat (3);Pasal 74 ayat (4);Pasal 74 ayat (6),,Cuti karena hamil boleh sebelum 2 semester dan tidak mengurangi hak cuti (sisa tetap 0).
 TC15,pengecualian,CQ2,M11,EF234201,,tidak_memenuhi,,,R70_BelumDiambil,Pasal 70 ayat (1),,Riwayat mencatat Dasar Pemrograman belum diambil (closed-world lokal).
-TC16,data_tidak_lengkap,CQ1,M04,,,data_belum_tersedia,,,,,IPS semester 3,IPS semester sebelumnya tidak tersedia.
-TC17,data_tidak_lengkap,CQ2,M04,EF234405,,data_belum_tersedia,,,R70_MinimalD,Pasal 70 ayat (1),EF234305,Struktur Data D memenuhi; nilai Matematika Diskrit belum tercatat.
-TC18,data_tidak_lengkap,CQ3,M12,CT04,,data_belum_tersedia,,,,,periode_khusus_ok,Jalur khusus tetapi periode pengecualian belum diketahui.
-TC19,data_tidak_lengkap,CQ4,M11,,,data_belum_tersedia,,,,,Rekap akhir semester X,Rekap belum lengkap; kekurangan sks tidak boleh disimpulkan.
-TC20,data_tidak_lengkap,CQ6,M04,EF234405,CQ2,ada_data_kurang,,,,,EF234305,CQ6 menyebut data yang kurang dari CQ2.
+TC16,data_tidak_lengkap,CQ1,M13,,,data_belum_tersedia,,,,,IPS semester 3,IPS semester sebelumnya tidak tersedia.
+TC17,data_tidak_lengkap,CQ2,M13,EF234405,,data_belum_tersedia,,,R70_MinimalD,Pasal 70 ayat (1),EF234305,Struktur Data D memenuhi; nilai Matematika Diskrit belum tercatat.
+TC18,data_tidak_lengkap,CQ3,M14,CT13,,data_belum_tersedia,,,,,periode_khusus_ok,Jalur khusus tetapi periode pengecualian belum diketahui.
+TC19,data_tidak_lengkap,CQ4,M14,,,data_belum_tersedia,,,,,Rekap akhir semester X,Rekap belum lengkap; kekurangan sks tidak boleh disimpulkan.
+TC20,data_tidak_lengkap,CQ6,M13,EF234405,CQ2,ada_data_kurang,,,,,EF234305,CQ6 menyebut data yang kurang dari CQ2.
 TC21,berantai,CQ5,M07,,,memenuhi,,,R69_Gagal;R75_DasarTerpenuhi,Pasal 69 ayat (1) huruf b angka 1;Pasal 75 ayat (1) huruf d;Pasal 75 ayat (2),,Gagal evaluasi Pasal 69 menjadi dasar Pasal 75 ayat (1) huruf d.
 TC22,berantai,CQ5,M08,,,tidak_memenuhi,,,R69_Lolos;R75_DasarTidakTerpenuhi,Pasal 69 ayat (1) huruf b angka 1;Pasal 75 ayat (1) huruf d;Pasal 75 ayat (2),,Lolos evaluasi sehingga dasar Pasal 75 ayat (1) huruf d tidak terpenuhi.

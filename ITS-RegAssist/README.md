@@ -11,8 +11,8 @@ Hasil bersifat advisory. Keputusan resmi tetap berada pada dosen wali, departeme
 | `regassist.py` | Inti sistem: membangun ontologi dari dataset, menjalankan Pellet, membaca hasil dengan SPARQL, menyusun penjelasan, evaluasi test case, dan uji inkonsistensi. Juga dapat dipakai sebagai CLI. |
 | `ITS-RegAssist_Week14.owl` | Ontologi RDF/XML (skema, fakta, aturan SWRL). Dapat dibuka di Protégé. Dibentuk ulang dengan `python regassist.py build`. |
 | `data/aturan.json` | Definisi 21 aturan: ID, kondisi, kesimpulan, dan rujukan pasal. |
-| `data/mata_kuliah.csv` | Katalog 25 mata kuliah semester I–IV dari handbook. `halaman_prasyarat` kosong berarti prasyarat belum diverifikasi. |
-| `data/mahasiswa.csv`, `data/riwayat.csv` | 12 profil dan 18 rekaman nilai sintetis. Status `belum_diambil` adalah fakta eksplisit. |
+| `data/mata_kuliah.csv` | Katalog 109 mata kuliah semester I–VIII; 82 di antaranya prasyaratnya sudah diverifikasi ke handbook. `halaman_prasyarat` kosong berarti prasyarat belum diverifikasi. |
+| `data/mahasiswa.csv`, `data/riwayat.csv` | 14 profil dan 242 rekaman nilai sintetis. M01–M12 lengkap; M13 dan M14 sengaja tidak lengkap untuk menguji `data_belum_tersedia`. `belum_diambil` dan `riwayat_lengkap=1` (mata kuliah tanpa catatan berarti belum diambil) adalah fakta eksplisit. |
 | `data/cuti.csv`, `data/evaluasi.csv` | Pengajuan cuti dan rekap evaluasi sintetis. Pada data cuti, 1 = terverifikasi, 0 = diketahui gagal, kosong = belum diketahui. |
 | `tests/ground_truth.csv` | 22 test case dengan hasil yang diharapkan (draf, wajib diperiksa ulang dua anggota). |
 | `tests/test_regassist.py` | Pengujian `pytest`. |
@@ -57,22 +57,36 @@ Tampilan dapat disesuaikan dengan UI kampus melalui variabel warna di bagian ata
 | GET | `/api/mahasiswa/{id}` | Profil: semester, IPS, riwayat nilai, cuti, rekap evaluasi |
 | GET | `/api/mata-kuliah` | Katalog mata kuliah dan prasyarat |
 | POST | `/api/periksa` | Body `{cq, mahasiswa, konteks?, asal?}`. Hasil, penjelasan, aturan, pasal, data kurang |
-| POST | `/api/periksa-kustom` | Body `{cq, data, asal?}` berisi data pengguna sendiri. Respons sama dengan `/api/periksa` |
+| POST | `/api/periksa-kustom` | Body `{cq, data, asal?}` berisi profil pengguna sendiri. Respons sama dengan `/api/periksa` |
+| POST | `/api/saran-mata-kuliah` | Body `{mahasiswa}` atau `{data}`. Batas sks dan kelayakan setiap mata kuliah yang belum lulus |
 | GET | `/api/validasi` | Hasil 22 test case, metrik, dan uji inkonsistensi |
+
+### Dashboard
+
+Pilih mahasiswa di kanan atas, buka fitur, lalu tekan tombol pemeriksaannya. Pengguna tidak memilih CQ; tiap tombol menjalankan CQ yang sesuai.
+
+| Dashboard | Tombol | CQ |
+| --- | --- | --- |
+| Mata Kuliah | Saran Mata Kuliah | CQ2 untuk setiap mata kuliah yang belum lulus, ditambah batas sks CQ1 |
+| Semester | Periksa Batas SKS | CQ1 |
+| Pengajuan Cuti | Periksa Kelayakan Cuti | CQ3 |
+| Evaluasi Akademik | Periksa Evaluasi Akademik | CQ4 dan CQ5 |
+
+Data yang kurang (CQ6) ditampilkan langsung pada hasil setiap dashboard.
 
 ### Memeriksa data sendiri
 
-Di langkah 1 halaman Pemeriksaan, pilih **Pakai data sendiri**, isi semester yang akan ditempuh, lalu isi formulir sesuai CQ yang dipilih. Isian `data` untuk `/api/periksa-kustom`:
+Pilih **Data saya sendiri** di kanan atas, lalu isi satu formulir di menu **Data Mahasiswa**. Formulir dipakai oleh semua dashboard dan hanya disimpan di tab peramban (`sessionStorage`). Isian `data` untuk API (`semester_tujuan` selalu wajib):
 
-| CQ | Isian (`semester_tujuan` selalu wajib) |
-| --- | --- |
-| CQ1 | `ips_sebelumnya` (mis. `"3,25"`) |
-| CQ2 | `mata_kuliah`, `prasyarat` = `{kode: "A".."E" \| "belum_diambil" \| ""}` |
-| CQ3 | `alasan`, `durasi`, `cuti_umum_terpakai`, `semester_awal_diikuti`, `tepat_tenggat`, `dokumen_ok`, `pihak_mengetahui`, `periode_studi_ok`, `periode_khusus_ok` (flag: `1`, `0`, atau kosong) |
-| CQ4/CQ5 | `semester_evaluasi`, `transkrip_lengkap`, `sks_minimal_c` |
-| CQ6 | isian CQ asal, ditambah `asal` di body |
+| Bagian | Isian | Dipakai oleh |
+| --- | --- | --- |
+| Akademik | `semester_tujuan`, `ips_sebelumnya` (mis. `"3,25"`) | CQ1, saran |
+| Riwayat nilai | `riwayat` = `{kode: "A".."E" \| "belum_diambil" \| ""}`, `riwayat_lengkap` | CQ2, saran |
+| Tujuan | `mata_kuliah` | CQ2 |
+| Cuti | `alasan`, `durasi`, `cuti_umum_terpakai`, `semester_awal_diikuti`, `tepat_tenggat`, `dokumen_ok`, `pihak_mengetahui`, `periode_studi_ok`, `periode_khusus_ok` (flag: `1`, `0`, atau kosong) | CQ3 |
+| Evaluasi | `semester_evaluasi`, `transkrip_lengkap`, `sks_minimal_c` | CQ4, CQ5 |
 
-Setiap permintaan memuat ontologi ke World baru, menambah individu sementara (`U_xxxxxxxx`), menjalankan Pellet (±1 detik), lalu membuang World tersebut. Data masukan diproses sementara dan tidak disimpan. Isian kosong menghasilkan `data_belum_tersedia`; isian tidak valid menghasilkan HTTP 400.
+Setiap permintaan membentuk ontologi sementara berisi skema, katalog, dan 21 aturan, menambah individu pengguna (`U_xxxxxxxx`), menjalankan Pellet (±1 detik), lalu membuangnya. Server tidak menyimpan data masukan. Isian kosong menghasilkan `data_belum_tersedia`; isian tidak valid menghasilkan HTTP 400.
 
 ## Menjalankan lewat CLI
 
@@ -84,7 +98,7 @@ python regassist.py query CQ1 M02 --teks
 python regassist.py query CQ2 M04 EF234405
 python regassist.py query CQ3 M10 CT02
 python regassist.py query CQ5 M07 --teks
-python regassist.py query CQ6 M04 EF234405 --asal CQ2
+python regassist.py query CQ6 M13 EF234405 --asal CQ2
 python regassist.py evaluasi                  # bandingkan hasil dengan tests/ground_truth.csv
 python regassist.py konsistensi               # uji data kontradiktif
 ```
@@ -128,7 +142,8 @@ Hasil saat ini: 22/22 keputusan dan 22/22 penjelasan sesuai, inkonsistensi buata
 - Hanya Program Sarjana reguler, dengan data mahasiswa sintetis.
 - IPS semester sebelumnya dan total sks bernilai minimal C dimuat dari rekap; perhitungan dari transkrip penuh dan pemilihan nilai terakhir mata kuliah ulang belum diimplementasikan.
 - Evaluasi terbatas pada evaluasi pertama Tahap Sarjana di akhir semester X.
-- Prasyarat hanya untuk enam mata kuliah yang sudah diverifikasi ke handbook.
+- Prasyarat hanya untuk 82 mata kuliah yang sudah diverifikasi ke handbook; 27 mata kuliah lain berstatus `data_belum_tersedia`.
+- Saran mata kuliah tidak memeriksa jadwal, kuota kelas, atau syarat sks khusus (mis. Kerja Praktik dan Tugas Akhir).
 - Cuti memakai fakta administratif yang sudah dikodekan (tenggat, dokumen, periode).
 - Penetapan berhenti studi dan persetujuan cuti tetap melalui pejabat berwenang.
 
@@ -136,5 +151,5 @@ Hasil saat ini: 22/22 keputusan dan 22/22 penjelasan sesuai, inkonsistensi buata
 
 - EF234505 RSBP, *Instruksi Proyek Akhir*, bagian Opsi A dan Timeline Pengerjaan.
 - ITS. *Peraturan Rektor Nomor 33 Tahun 2025 tentang Peraturan Akademik ITS*, Pasal 51, 68, 69, 70, 74, dan 75. [JDIH ITS](https://jdih.its.ac.id/landing_page/detail/4DD1DD12-BFCA-48C4-AA2B-DBF23CCDCAF0).
-- Departemen Teknik Informatika ITS. *Module Handbook Bachelor of Informatics Program*, daftar mata kuliah di halaman PDF 4 dan uraian prasyarat pada halaman 19, 26, 44, 47, 65, dan 77. [Handbook](https://www.its.ac.id/informatika/wp-content/uploads/sites/44/2023/11/Module-Handbook-Bachelor-of-Informatics-Program-ITS.pdf).
+- Departemen Teknik Informatika ITS. *Module Handbook Bachelor of Informatics Program*, daftar mata kuliah di halaman PDF 4–5 dan uraian prasyarat pada halaman yang tercatat di kolom `halaman_prasyarat`. [Handbook](https://www.its.ac.id/informatika/wp-content/uploads/sites/44/2023/11/Module-Handbook-Bachelor-of-Informatics-Program-ITS.pdf).
 - Owlready2. *Reasoning*, *SWRL Rules*, dan *SPARQL*. [Dokumentasi](https://owlready2.readthedocs.io/).

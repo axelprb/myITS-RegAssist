@@ -1,10 +1,7 @@
 """Backend API ITS-RegAssist (FastAPI).
 
-Jalankan dari folder proyek:
     uvicorn backend.app:app --reload --port 8000
 
-Saat start, API memuat ontologi dan menjalankan Pellet sekali. Data bersifat
-statis (sintetis), jadi hasil inferensi dipakai ulang untuk setiap permintaan.
 """
 import sys
 import threading
@@ -79,6 +76,8 @@ def info():
             "IPS semester sebelumnya dan total sks minimal C dimuat dari rekap, belum dihitung dari transkrip penuh.",
             "Evaluasi hanya evaluasi pertama Tahap Sarjana di akhir semester X.",
             "Prasyarat hanya untuk mata kuliah yang sudah diverifikasi ke handbook.",
+            "Saran mata kuliah memeriksa prasyarat (Pasal 70) dan batas sks (Pasal 51); jadwal dan kuota kelas "
+            "tidak diperiksa.",
             "Penetapan berhenti studi dan persetujuan cuti tetap melalui pejabat berwenang.",
         ],
     }
@@ -115,10 +114,9 @@ def profil(mid: str):
             } ORDER BY ?sem ?mk
         """, student)
         belum = q("""
-            SELECT DISTINCT ?mk ?nama WHERE {
+            SELECT DISTINCT ?mk WHERE {
                 ?p a :PeriksaPrasyarat ; :untuk_mahasiswa ??1 ; :tercatat_belum_diambil 1 ; :kode_prasyarat ?mk .
-                ?mk rdfs:label ?nama .
-            }
+            } ORDER BY ?mk
         """, student)
         cuti = q("""
             SELECT ?c ?a WHERE { ?c a :PengajuanCuti ; :untuk_mahasiswa ??1 . OPTIONAL { ?c :alasan ?a . } } ORDER BY ?c
@@ -130,9 +128,8 @@ def profil(mid: str):
         "id": mid,
         "semester_tujuan": beban.get("semester_tujuan"),
         "ips_sebelumnya": rg_ips(beban.get("ips_perseratus")),
-        "riwayat": [{"kode": mk.name, "nama": nama, "nilai": nilai, "semester": sem} for mk, nama, nilai, sem in riwayat]
-                   + [{"kode": mk.name, "nama": nama, "nilai": None, "semester": None, "status": "belum_diambil"}
-                      for mk, nama in belum],
+        "riwayat": [{"kode": mk.name, "nama": nama, "nilai": nilai, "semester": sem} for mk, nama, nilai, sem in riwayat],
+        "prasyarat_belum_diambil": [mk.name for (mk,) in belum],
         "cuti": cuti_list,
         "evaluasi": evaluasi,
     }
@@ -178,18 +175,44 @@ class PermintaanKustom(BaseModel):
     asal: Optional[str] = None
 
 
-@app.post("/api/periksa-kustom")
-def periksa_kustom(req: PermintaanKustom):
-    """Data pengguna dinalar di World sementara (±1 detik), lalu dibuang. Tidak disimpan."""
+def nalar_kustom(cq, data, asal=None):
+    """Data pengguna dinalar di World sementara, lalu dibuang. Tidak disimpan."""
     # ponytail: satu kunci global (Owlready2 tidak thread-safe); antrean per-World jika pengguna banyak
     with _lock:
         try:
-            hasil = rg.periksa_kustom(req.cq, req.data, req.asal or None)
+            return rg.periksa_kustom(cq, data, asal)
         except ValueError as exc:
             raise HTTPException(400, str(exc))
         except rg.owlready2.OwlReadyInconsistentOntologyError:
             raise HTTPException(400, "Data yang diisi saling bertentangan menurut aturan.")
-    return respons(req.cq, hasil)
+
+
+@app.post("/api/periksa-kustom")
+def periksa_kustom(req: PermintaanKustom):
+    if req.cq not in {c["id"] for c in CQ}:
+        raise HTTPException(400, f"CQ tidak dikenal: {req.cq}")
+    return respons(req.cq, nalar_kustom(req.cq, req.data, req.asal or None))
+
+
+class PermintaanSaran(BaseModel):
+    mahasiswa: Optional[str] = None
+    data: Optional[dict] = None
+
+
+@app.post("/api/saran-mata-kuliah")
+def saran_mata_kuliah(req: PermintaanSaran):
+    """Isi `mahasiswa` untuk profil sintetis, atau `data` untuk profil milik pengguna."""
+    if req.data is not None:
+        hasil = nalar_kustom("SARAN", req.data)
+    else:
+        with _lock:
+            try:
+                hasil = rg.saran_mata_kuliah(kb(), req.mahasiswa or "")
+            except ValueError as exc:
+                raise HTTPException(400, str(exc))
+    for mk in hasil["mata_kuliah"]:
+        mk["label_status"] = rg.LABEL_STATUS[mk["status"]]
+    return hasil
 
 
 def respons(cq, hasil):

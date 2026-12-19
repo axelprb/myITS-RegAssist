@@ -9,80 +9,38 @@
 </head>
 <body>
   <aside class="sidebar">
-    <a class="brand" href="#periksa">
+    <a class="brand" href="#beranda">
       <img src="img/logo-myits-blue.svg" alt="myITS">
       <span>RegAssist</span>
     </a>
-    <nav class="tabs">
-      <a href="#periksa" data-view="periksa">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5z"/></svg>
-        Pemeriksaan
-      </a>
-      <a href="#tentang" data-view="tentang">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm-1-5h2v2h-2zm0-8h2v6h-2z"/></svg>
-        Tentang &amp; Validasi
-      </a>
+    <nav class="tabs" aria-label="Menu utama">
+      <a href="#beranda">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5z"/></svg>Beranda</a>
+      <a href="#data">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z"/></svg>Data Mahasiswa</a>
+      <a href="#mata-kuliah">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h13a1 1 0 0 1 1 1v17H6a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2zm1 13a2 2 0 0 0-1 .3V18a1 1 0 0 0 1 1h11v-3zM7 7v2h8V7z"/></svg>Mata Kuliah</a>
+      <a href="#semester">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/></svg>Semester</a>
+      <a href="#cuti">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v2H4a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-3V2h-2v2H9V2zM5 9h14v10H5z"/></svg>Pengajuan Cuti</a>
+      <a href="#evaluasi">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zm3 4v2h8V7zm0 4v2h8v-2zm0 4v2h5v-2z"/></svg>Evaluasi Akademik</a>
+      <a href="#tentang">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm-1-5h2v2h-2zm0-8h2v6h-2z"/></svg>Tentang &amp; Validasi</a>
     </nav>
   </aside>
 
   <main class="main">
-    <section class="hero">
-      <h1>Pemeriksaan Peraturan Akademik<br><span>Program Sarjana ITS</span></h1>
-      <p class="hero-sub">Berbasis ontologi OWL 2, aturan SWRL, dan reasoner Pellet · Peraturan Rektor ITS No. 33 Tahun 2025</p>
-      <p class="hero-note" id="advisory">Memuat…</p>
-    </section>
-    <div class="error" id="error" hidden></div>
-
-    <!-- ============ HALAMAN PEMERIKSAAN ============ -->
-    <section id="view-periksa" class="view">
-      <div class="grid">
-        <div class="col">
-          <div class="card">
-            <h2>1. Pilih data</h2>
-            <div class="mode">
-              <label><input type="radio" name="mode" value="sintetis" checked> Profil sintetis</label>
-              <label><input type="radio" name="mode" value="kustom"> Pakai data sendiri</label>
-            </div>
-            <div id="panel-sintetis">
-              <p class="muted">Profil sintetis yang disiapkan tim.</p>
-              <select id="pilih-mahasiswa"></select>
-              <div id="profil"></div>
-            </div>
-            <div id="panel-kustom" hidden>
-              <p class="muted">Isi data Anda pada langkah 2 sesuai pertanyaan yang dipilih. Isian yang dikosongkan
-                dianggap belum tersedia. Data hanya diproses sementara dan tidak disimpan.</p>
-              <label class="field" for="k-semester">Semester yang akan ditempuh</label>
-              <input type="number" id="k-semester" min="1" max="14" value="4">
-            </div>
-          </div>
-
-          <div class="card" id="hasil" hidden>
-            <h2>3. Hasil pemeriksaan</h2>
-            <div id="hasil-isi"></div>
-          </div>
-        </div>
-
-        <div class="col">
-          <div class="card">
-            <h2>2. Pilih pertanyaan</h2>
-            <div id="daftar-cq" class="cq-list"></div>
-            <div id="konteks"></div>
-            <button id="tombol-periksa" class="btn">Periksa</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ HALAMAN TENTANG ============ -->
-    <section id="view-tentang" class="view" hidden>
-      <div class="card" id="tentang-isi"></div>
-      <div class="card">
-        <h2>Hasil validasi test case</h2>
-        <div id="validasi-isi"><p class="muted">Memuat…</p></div>
-      </div>
-    </section>
-
-    <footer class="footer">ITS-RegAssist · Final Project RSBP (EF234505) · Data mahasiswa sintetis</footer>
+    <header class="topbar">
+      <h1 id="judul">Beranda</h1>
+      <label class="aktif" for="pilih-mahasiswa">Mahasiswa aktif
+        <select id="pilih-mahasiswa"></select>
+      </label>
+    </header>
+    <div class="error" id="error" role="alert" hidden></div>
+    <div id="halaman"><p class="muted">Memuat…</p></div>
+    <footer class="footer"><span id="advisory"></span> ITS-RegAssist · Final Project RSBP (EF234505) · Data mahasiswa sintetis</footer>
   </main>
 
   <script src="js/config.js"></script>
